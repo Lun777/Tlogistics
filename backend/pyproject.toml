@@ -1,0 +1,49 @@
+[project]
+name = "logistics-backend"
+version = "0.1.0"
+description = "FastAPI backend for transport logistics automation"
+readme = "../README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.*",
+    "uvicorn[standard]==0.30.*",
+    "SQLAlchemy==2.0.*",
+    "asyncpg>=0.29,<0.30",
+    "alembic==1.13.*",
+    "pydantic==2.7.*",
+    "pydantic-settings==2.2.*",
+    "passlib[bcrypt]==1.7.*",
+    "bcrypt>=3.2,<4",
+    "python-jose[cryptography]==3.3.*",
+    "python-multipart==0.0.*",
+    "httpx==0.27.*",
+]
+
+[project.optional-dependencies]
+dev = [
+    "black==24.*",
+    "ruff==0.6.*",
+    "isort==5.*",
+    "pytest==8.*",
+]
+
+[build-system]
+requires = ["setuptools>=65", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.black]
+line-length = 88
+target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 88
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.setuptools]
+packages = ["app"]

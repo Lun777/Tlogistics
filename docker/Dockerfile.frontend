@@ -1,0 +1,17 @@
+FROM node:20-alpine
+
+WORKDIR /app
+
+ARG VITE_API_URL
+ARG VITE_YMAPS_JS_API_KEY
+ARG VITE_YMAPS_SUGGEST_API_KEY
+
+ENV VITE_API_URL=${VITE_API_URL}
+ENV VITE_YMAPS_JS_API_KEY=${VITE_YMAPS_JS_API_KEY}
+ENV VITE_YMAPS_SUGGEST_API_KEY=${VITE_YMAPS_SUGGEST_API_KEY}
+
+COPY frontend/package.json frontend/package-lock.json* frontend/yarn.lock* frontend/ /app/
+
+RUN npm install
+
+CMD ["npm", "run", "dev", "--", "--host", "--port", "3000"]
