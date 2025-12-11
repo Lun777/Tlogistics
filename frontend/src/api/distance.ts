@@ -1,31 +1,39 @@
 import axios from "axios";
 
-const API_URL = "https://api.routing.yandex.net/v2/distancematrix";
-const API_KEY = import.meta.env.VITE_YMAPS_SUGGEST_API_KEY || import.meta.env.VITE_YMAPS_API_KEY;
+// OSRM - бесплатный OpenStreetMap Routing Machine
+const OSRM_URL = "https://router.project-osrm.org/route/v1/driving";
 
 export interface Point {
   lat: number;
   lon: number;
 }
 
+/**
+ * Расчёт расстояния между двумя точками через OSRM (OpenStreetMap)
+ * Возвращает расстояние в километрах по автомобильному маршруту
+ */
 export const fetchDistanceKm = async (origin: Point, destination: Point): Promise<number | null> => {
-  if (!API_KEY) {
-    console.warn("Yandex Maps API key (VITE_YMAPS_API_KEY) is not set");
+  try {
+    // OSRM формат: /route/v1/driving/lon1,lat1;lon2,lat2
+    const url = `${OSRM_URL}/${origin.lon},${origin.lat};${destination.lon},${destination.lat}`;
+    
+    const { data } = await axios.get(url, {
+      params: {
+        overview: "false", // Не нужна геометрия маршрута
+        alternatives: "false",
+      },
+    });
+
+    // OSRM возвращает расстояние в метрах
+    const distanceMeters = data?.routes?.[0]?.distance;
+    
+    if (typeof distanceMeters === "number") {
+      return distanceMeters / 1000; // Конвертируем в километры
+    }
+    
+    return null;
+  } catch (error) {
+    console.error("OSRM distance calculation error:", error);
     return null;
   }
-
-  const params = {
-    apikey: API_KEY,
-    origins: `${origin.lat},${origin.lon}`,
-    destinations: `${destination.lat},${destination.lon}`,
-    mode: "driving",
-  };
-
-  const { data } = await axios.get(API_URL, { params });
-  const matrix = data?.rows?.[0]?.elements?.[0];
-  const distanceMeters = matrix?.distance?.value;
-  if (typeof distanceMeters === "number") {
-    return distanceMeters / 1000;
-  }
-  return null;
 };

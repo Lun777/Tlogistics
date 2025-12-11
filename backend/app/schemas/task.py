@@ -16,6 +16,8 @@ class DriverTaskRead(BaseModel):
     id: int
     order_id: int
     driver_id: int
+    vehicle_id: Optional[int] = None
+    is_paid: bool = False
     title: str
     description: Optional[str]
     status_name: str

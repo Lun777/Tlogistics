@@ -88,3 +88,8 @@ class CostCalculationRequest(BaseModel):
 
 class CostCalculationResponse(BaseModel):
     cost: float
+
+
+class ApproveRequestPayload(BaseModel):
+    driver_id: int
+    vehicle_id: int

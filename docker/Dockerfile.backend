@@ -7,13 +7,17 @@ ENV PYTHONUNBUFFERED=1
 
 COPY backend/pyproject.toml /app/pyproject.toml
 COPY README.md /app/README.md
+
+RUN mkdir -p /app/app && \
+    echo "__version__ = '1.0.0'" > /app/app/__init__.py && \
+    pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir .[dev]
+
 COPY docker/scripts/create_tables.sql /app/create_tables.sql
 COPY docker/scripts/insert_types_and_statuses.sql /app/insert_types_and_statuses.sql
 COPY backend /app
 
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -e .[dev] && \
-    sed -i 's/\r$//' /app/entrypoint.sh && \
+RUN sed -i 's/\r$//' /app/entrypoint.sh && \
     chmod +x /app/entrypoint.sh
 
 CMD ["/app/entrypoint.sh"]

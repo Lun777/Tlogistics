@@ -10,8 +10,10 @@ ENV VITE_API_URL=${VITE_API_URL}
 ENV VITE_YMAPS_JS_API_KEY=${VITE_YMAPS_JS_API_KEY}
 ENV VITE_YMAPS_SUGGEST_API_KEY=${VITE_YMAPS_SUGGEST_API_KEY}
 
-COPY frontend/package.json frontend/package-lock.json* frontend/yarn.lock* frontend/ /app/
+COPY frontend/package.json frontend/package-lock.json* frontend/yarn.lock* /app/
 
 RUN npm install
+
+COPY frontend/ /app/
 
 CMD ["npm", "run", "dev", "--", "--host", "--port", "3000"]

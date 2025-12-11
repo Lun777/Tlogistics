@@ -88,13 +88,32 @@ async def list_order_tasks(
 async def list_driver_tasks(
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(require_roles("driver")),
-) -> list[DriverTask]:
+) -> list[DriverTaskRead]:
     result = await session.execute(
         select(DriverTask)
         .where(DriverTask.driver_id == current_user.id)
-        .options(selectinload(DriverTask.status))
+        .options(
+            selectinload(DriverTask.status),
+            selectinload(DriverTask.order).selectinload(Order.request),
+        )
     )
-    return list(result.scalars().all())
+    tasks = list(result.scalars().all())
+    return [
+        DriverTaskRead(
+            id=task.id,
+            order_id=task.order_id,
+            driver_id=task.driver_id,
+            vehicle_id=task.order.vehicle_id if task.order else None,
+            is_paid=task.order.request.is_paid if task.order and task.order.request else False,
+            title=task.title,
+            description=task.description,
+            status_name=task.status.name if task.status else "",
+            created_at=task.created_at,
+            updated_at=task.updated_at,
+            completed_at=task.completed_at,
+        )
+        for task in tasks
+    ]
 
 
 @router.post("/driver/tasks/{task_id}/start", response_model=DriverTaskRead)

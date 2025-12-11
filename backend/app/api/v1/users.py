@@ -7,7 +7,7 @@ from sqlalchemy.orm import selectinload
 
 from app.db.session import get_session
 from app.deps.auth import require_roles
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.user import UserRead
 
 router = APIRouter(prefix="/api/v1/users", tags=["users"])
@@ -22,6 +22,21 @@ async def list_users(
         select(User).options(selectinload(User.role), selectinload(User.data))
     )
     return result.scalars().all()
+
+
+@router.get("/drivers", response_model=list[UserRead])
+async def list_drivers(
+    session: AsyncSession = Depends(get_session),
+    current_user: User = Depends(require_roles("manager", "admin", "dispatcher")),
+) -> list[User]:
+    """Get list of active drivers for assignment."""
+    result = await session.execute(
+        select(User)
+        .join(UserRole, User.role)
+        .where(UserRole.name == "driver", User.is_active.is_(True))
+        .options(selectinload(User.role), selectinload(User.data))
+    )
+    return list(result.scalars().all())
 
 
 @router.patch("/{user_id}/status", response_model=UserRead)

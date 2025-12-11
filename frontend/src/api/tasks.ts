@@ -4,6 +4,8 @@ export interface DriverTask {
   id: number;
   order_id: number;
   driver_id: number;
+  vehicle_id?: number;
+  is_paid: boolean;
   title: string;
   description?: string;
   status_name: string;

@@ -10,6 +10,7 @@ from app.api.v1 import (
     orders,
     requests,
     risks,
+    tariffs,
     tracking,
     tasks,
     users,
@@ -37,6 +38,7 @@ async def healthcheck() -> dict[str, str]:
 app.include_router(auth.router)
 app.include_router(cargo_types.router)
 app.include_router(vehicle_types.router)
+app.include_router(tariffs.router)
 app.include_router(requests.router)
 app.include_router(orders.router)
 app.include_router(tracking.router)

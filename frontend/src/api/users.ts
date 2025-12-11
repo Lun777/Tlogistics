@@ -6,6 +6,11 @@ export const getUsers = async (): Promise<User[]> => {
   return data;
 };
 
+export const getDrivers = async (): Promise<User[]> => {
+  const { data } = await apiClient.get<User[]>("/api/v1/users/drivers");
+  return data;
+};
+
 export const updateUserStatus = async (id: number, isActive: boolean): Promise<User> => {
   const { data } = await apiClient.patch<User>(`/api/v1/users/${id}/status`, null, {
     params: { is_active: isActive },

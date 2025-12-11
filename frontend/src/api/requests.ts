@@ -85,8 +85,13 @@ export const calculateRequestCost = async (
   return data;
 };
 
-export const approveRequest = async (id: number): Promise<RequestItem> => {
-  const { data } = await apiClient.post<RequestItem>(`/api/v1/requests/${id}/approve`);
+export interface ApproveRequestPayload {
+  driver_id: number;
+  vehicle_id: number;
+}
+
+export const approveRequest = async (id: number, payload: ApproveRequestPayload): Promise<RequestItem> => {
+  const { data } = await apiClient.post<RequestItem>(`/api/v1/requests/${id}/approve`, payload);
   return data;
 };
 

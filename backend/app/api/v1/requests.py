@@ -9,10 +9,12 @@ from sqlalchemy.orm import selectinload
 
 from app.db.session import get_session
 from app.deps.auth import require_roles
-from app.models.request import Address, Cargo, Order, OrderStatus, Request, RequestStatus
+from app.models.request import Address, Cargo, Order, OrderStatus, Request, RequestStatus, Route, Vehicle
 from app.models.document import Document, DocumentType
-from app.models.user import User
+from app.models.task import DriverTask, DriverTaskStatus
+from app.models.user import User, UserRole
 from app.schemas.request import (
+    ApproveRequestPayload,
     CostCalculationRequest,
     CostCalculationResponse,
     RequestCreate,
@@ -168,12 +170,29 @@ async def get_request(
 @router.post("/{request_id}/approve", response_model=RequestRead)
 async def approve_request(
     request_id: int,
+    payload: ApproveRequestPayload,
     session: AsyncSession = Depends(get_session),
     current_user: User = Depends(require_roles("manager", "admin")),
 ) -> Request:
     req = await _get_request_by_id(session, request_id)
     if req is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Request not found")
+
+    # Validate driver exists and has driver role
+    driver = await session.get(User, payload.driver_id, options=[selectinload(User.role)])
+    if driver is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Driver not found")
+    if driver.role is None or driver.role.name != "driver":
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="User is not a driver")
+    if not driver.is_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Driver is not active")
+
+    # Validate vehicle exists and is available
+    vehicle = await session.get(Vehicle, payload.vehicle_id)
+    if vehicle is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vehicle not found")
+    if not vehicle.is_available:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Vehicle is not available")
 
     approved_status_id = await get_status_id(session, "approved")
     created_order_status_id = await session.scalar(
@@ -190,14 +209,44 @@ async def approve_request(
     session.add(req)
     await session.flush()
 
+    # Create route from pickup to delivery addresses
+    route = Route(
+        start_address_id=req.pickup_address_id,
+        end_address_id=req.delivery_address_id,
+    )
+    session.add(route)
+    await session.flush()
+
     order = Order(
         request_id=req.id,
         manager_id=current_user.id,
+        driver_id=payload.driver_id,
+        vehicle_id=payload.vehicle_id,
+        route_id=route.id,
         cargo_id=req.cargo_id,
         status_id=created_order_status_id,
     )
     session.add(order)
     await session.flush()
+
+    # Mark vehicle as unavailable
+    vehicle.is_available = False
+    vehicle.current_driver_id = payload.driver_id
+    session.add(vehicle)
+
+    # Create driver task
+    new_task_status_id = await session.scalar(
+        select(DriverTaskStatus.id).where(DriverTaskStatus.name == "new")
+    )
+    if new_task_status_id:
+        task = DriverTask(
+            order_id=order.id,
+            driver_id=payload.driver_id,
+            title=f"Доставка заказа #{order.id}",
+            description=f"Маршрут: {req.pickup_address.city} → {req.delivery_address.city}",
+            status_id=new_task_status_id,
+        )
+        session.add(task)
 
     contract_type = await session.scalar(select(DocumentType).where(DocumentType.name == "contract"))
     if contract_type:
@@ -206,6 +255,8 @@ async def approve_request(
             f"Request #{req.id}\n"
             f"Customer ID: {req.customer_id}\n"
             f"Cargo ID: {req.cargo_id}\n"
+            f"Driver ID: {payload.driver_id}\n"
+            f"Vehicle ID: {payload.vehicle_id}\n"
         ).encode("utf-8")
         contract_doc = Document(order_id=order.id, document_type_id=contract_type.id, file_data=contract_body)
         session.add(contract_doc)

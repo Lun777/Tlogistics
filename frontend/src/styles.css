@@ -16,8 +16,22 @@ body {
   background: transparent;
 }
 
-.ant-form-item-label > label {
-  color: #fff;
+.ant-form-item-label > label,
+.ant-form-item .ant-form-item-label > label,
+.ant-form-item-label label {
+  color: #fff !important;
+}
+
+/* Fix for optional labels and all form item labels */
+.ant-form-item .ant-form-item-label {
+  color: #fff !important;
+}
+
+/* Ensure textarea labels are white */
+.ant-form-vertical .ant-form-item-label > label,
+.ant-form-horizontal .ant-form-item-label > label,
+.ant-form-inline .ant-form-item-label > label {
+  color: #fff !important;
 }
 
 .ant-input,
@@ -25,33 +39,6 @@ body {
 .ant-select-single .ant-select-selector {
   color: #000;
   background-color: #fff;
-}
-
-.ant-input-number {
-  background-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-.ant-input-number input {
-  color: #fff !important;
-  background-color: transparent !important;
-}
-
-.ant-input-number:hover {
-  border-color: #2f54eb !important;
-}
-
-.ant-input-number::placeholder,
-.ant-input-number-input::placeholder {
-  color: #8c8c8c !important;
-}
-
-.ant-textarea {
-  color: #fff !important;
-  background-color: rgba(255, 255, 255, 0.1) !important;
-}
-
-.ant-textarea::placeholder {
-  color: #8c8c8c !important;
 }
 
 .ant-select-selection-item,
@@ -74,105 +61,93 @@ body {
   color: #fff !important;
 }
 
-.ant-descriptions-title {
+/* Form item extra text (hints below inputs) */
+.ant-form-item-extra {
+  color: #c7d6ff !important;
+}
+
+/* Modal form labels - ensure white on dark modals */
+.ant-modal .ant-form-item-label > label,
+.ant-modal .ant-form-item .ant-form-item-label > label {
   color: #fff !important;
 }
 
-.ant-table {
-  color: #fff;
-  background: transparent !important;
+/* Tabs labels for dark theme */
+.ant-tabs .ant-tabs-tab {
+  color: #c7d6ff !important;
 }
 
-.ant-table-container {
-  background: transparent !important;
+.ant-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #fff !important;
 }
 
+/* Empty text */
+.ant-empty-description {
+  color: #c7d6ff !important;
+}
+
+/* List empty text */
+.ant-list-empty-text {
+  color: #c7d6ff !important;
+}
+
+/* Table headers and cells */
 .ant-table-thead > tr > th {
   color: #fff !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
 }
 
 .ant-table-tbody > tr > td {
   color: #fff !important;
   background: transparent !important;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
 .ant-table-tbody > tr:hover > td {
   background: rgba(255, 255, 255, 0.08) !important;
 }
 
-.ant-table-tbody > tr {
-  background: transparent !important;
-}
-
+/* Badge text */
 .ant-badge-status-text {
   color: #fff !important;
 }
 
-.ant-empty-description {
-  color: #c7d6ff !important;
-}
-
-.ant-alert-message {
-  color: #fff !important;
-}
-
-.ant-alert-description {
-  color: #c7d6ff !important;
-}
-
-.ant-statistic-title {
-  color: #c7d6ff !important;
-}
-
-.ant-statistic-content {
-  color: #fff !important;
-}
-
-.ant-list-item-meta-description {
-  color: #c7d6ff !important;
-}
-
-.ant-list-item-meta-title {
-  color: #fff !important;
-}
-
-.ant-tabs-tab {
-  color: #c7d6ff !important;
-}
-
-.ant-tabs-tab-active .ant-tabs-tab-btn {
-  color: #fff !important;
-}
-
+/* Modal title */
 .ant-modal-title {
   color: #fff !important;
 }
 
+/* Modal content background for dark theme */
 .ant-modal-content {
-  background: rgba(18, 22, 42, 0.95) !important;
+  background: #1a1f35 !important;
 }
 
-.ant-card-extra {
+.ant-modal-header {
+  background: #1a1f35 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.ant-modal-footer {
+  background: #1a1f35 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.ant-descriptions-title {
   color: #fff !important;
 }
 
-.ant-btn-link {
-  color: #2f54eb !important;
+/* InputNumber styling */
+.ant-input-number {
+  background-color: #fff !important;
 }
 
-.ant-btn-link:hover {
-  color: #597ef7 !important;
+.ant-input-number input {
+  color: #000 !important;
+  background-color: #fff !important;
 }
 
-.ant-divider-inner-text {
-  color: #c7d6ff !important;
-}
-
+/* Select dropdown */
 .ant-select-dropdown {
-  background: rgba(18, 22, 42, 0.98) !important;
+  background: #1a1f35 !important;
 }
 
 .ant-select-item {
@@ -180,96 +155,87 @@ body {
 }
 
 .ant-select-item-option-selected {
-  background: rgba(47, 84, 235, 0.3) !important;
-  color: #fff !important;
-}
-
-.ant-select-item-option-active {
   background: rgba(255, 255, 255, 0.1) !important;
 }
 
-.ant-menu-item {
-  color: #c7d6ff !important;
+.ant-select-item-option-active {
+  background: rgba(255, 255, 255, 0.08) !important;
 }
 
-.ant-menu-item-selected {
-  color: #fff !important;
-}
-
-.ant-menu-item:hover {
-  color: #fff !important;
-}
-
-.ant-tag {
-  color: #fff !important;
-}
-
-small {
-  color: #c7d6ff !important;
-}
-
-a {
-  color: #2f54eb !important;
-}
-
-a:hover {
-  color: #597ef7 !important;
-}
-
-.ant-list-item {
-  color: #fff !important;
-}
-
-.ant-upload-text {
-  color: #fff !important;
-}
-
+/* Upload text */
+.ant-upload-text,
 .ant-upload-hint {
   color: #c7d6ff !important;
 }
 
-.ant-form-item-extra {
-  color: #c7d6ff !important;
+/* Textarea */
+.ant-input-textarea textarea {
+  color: #000 !important;
+  background-color: #fff !important;
 }
 
-.ant-pagination-item {
-  background: rgba(255, 255, 255, 0.05) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-}
-
+/* Pagination */
 .ant-pagination-item a {
   color: #fff !important;
 }
 
-.ant-pagination-item-active {
-  background: #2f54eb !important;
-  border-color: #2f54eb !important;
-}
-
 .ant-pagination-item-active a {
+  color: #1890ff !important;
+}
+
+/* Checkbox and Radio labels */
+.ant-checkbox-wrapper,
+.ant-radio-wrapper {
   color: #fff !important;
 }
 
-.ant-pagination-prev .ant-pagination-item-link,
-.ant-pagination-next .ant-pagination-item-link {
-  color: #fff !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
-  background: rgba(255, 255, 255, 0.05) !important;
-}
-
-.ant-tooltip-inner {
-  background: rgba(18, 22, 42, 0.98) !important;
-  color: #fff !important;
-}
-
-.ant-message-notice-content {
-  background: rgba(18, 22, 42, 0.98) !important;
-}
-
-.ant-message .anticon {
-  color: #fff !important;
-}
-
-.ant-spin-text {
+/* Divider text */
+.ant-divider-inner-text {
   color: #c7d6ff !important;
+}
+
+/* Default buttons - dark theme style */
+.ant-btn-default {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #fff !important;
+}
+
+.ant-btn-default:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+  color: #fff !important;
+}
+
+/* Danger buttons keep red styling */
+.ant-btn-default.ant-btn-dangerous {
+  background: rgba(255, 77, 79, 0.1) !important;
+  border-color: #ff4d4f !important;
+  color: #ff4d4f !important;
+}
+
+.ant-btn-default.ant-btn-dangerous:hover {
+  background: rgba(255, 77, 79, 0.2) !important;
+  border-color: #ff7875 !important;
+  color: #ff7875 !important;
+}
+
+.ant-btn-default.ant-btn-dangerous:disabled {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Table border and dividers */
+.ant-table {
+  background: transparent !important;
+}
+
+.ant-table-cell {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Spinner/Loading */
+.ant-spin-text {
+  color: #fff !important;
 }

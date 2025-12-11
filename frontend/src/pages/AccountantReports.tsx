@@ -76,15 +76,15 @@ const AccountantReports = () => {
           {summary &&
             Object.entries(summary.by_status).map(([statusName, count]) => {
               const statusLabels: Record<string, string> = {
-                created: "Создан",
-                assigned: "Назначен",
-                in_transit: "В пути",
-                completed: "Завершен",
-                at_pickup: "На погрузке",
-                loaded: "Погружен",
-                at_delivery: "На выгрузке",
-                unloaded: "Выгружен",
-                cancelled: "Отменен",
+                created: "created",
+                assigned: "assigned",
+                in_transit: "in_transit",
+                completed: "completed",
+                at_pickup: "at_pickup",
+                loaded: "loaded",
+                at_delivery: "at_delivery",
+                unloaded: "unloaded",
+                cancelled: "cancelled",
               };
               return (
                 <Tag key={statusName} color={statusColors[statusName] ?? "blue"} style={{ padding: "6px 10px" }}>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AutoComplete, Input } from "antd";
 
-import { fetchGeoSuggestions, GeoSuggestion } from "../api/geosuggest";
+import { fetchGeoSuggestions, geocodeAddress, GeoSuggestion } from "../api/geosuggest";
 
 interface GeoSuggestInputProps {
   value?: string;
@@ -54,14 +54,44 @@ const GeoSuggestInput = ({
     debouncedFetch(text);
   };
 
-  const handleSelect = (val: string) => {
-    const suggestion = suggestions.find((s) => s.fullAddress === val);
-    if (suggestion) {
-      onSelectSuggestion?.(suggestion);
-    }
+  const handleSelect = async (val: string) => {
+    setSearchText(val);
     onChange?.(val);
     onValueChange?.(val);
-    setSearchText(val);
+
+    const suggestion = suggestions.find((s) => s.fullAddress === val);
+    
+    if (suggestion) {
+      // Если координаты уже есть в suggestion - используем их
+      if (suggestion.position) {
+        onSelectSuggestion?.(suggestion);
+      } else {
+        // Иначе делаем геокодирование
+        setLoading(true);
+        try {
+          const position = await geocodeAddress(val);
+          onSelectSuggestion?.({
+            ...suggestion,
+            position: position ?? undefined,
+          });
+        } finally {
+          setLoading(false);
+        }
+      }
+    } else {
+      // Если suggestion не найден, пробуем геокодировать введённый текст
+      setLoading(true);
+      try {
+        const position = await geocodeAddress(val);
+        onSelectSuggestion?.({
+          title: val,
+          fullAddress: val,
+          position: position ?? undefined,
+        });
+      } finally {
+        setLoading(false);
+      }
+    }
   };
 
   const handleChange = (text: string) => {

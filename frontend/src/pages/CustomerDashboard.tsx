@@ -46,6 +46,8 @@ import {
 } from "../api/notifications";
 import DriverMap from "../components/DriverMap";
 
+type SortOption = "id_desc" | "id_asc" | "pickup_city" | "delivery_city";
+
 const CustomerDashboard = () => {
   const [form] = Form.useForm();
   const [chatForm] = Form.useForm();
@@ -57,7 +59,15 @@ const CustomerDashboard = () => {
   const [distanceNotice, setDistanceNotice] = useState<string | null>(null);
   const [trackingOrder, setTrackingOrder] = useState<OrderDto | null>(null);
   const [docsOrder, setDocsOrder] = useState<OrderDto | null>(null);
-  const PRICE_PER_KM = 60;
+  
+  // Сортировка и фильтрация для заявок
+  const [requestSort, setRequestSort] = useState<SortOption>("id_desc");
+  const [requestStatusFilter, setRequestStatusFilter] = useState<string | undefined>(undefined);
+  
+  // Сортировка и фильтрация для заказов
+  const [orderSort, setOrderSort] = useState<SortOption>("id_desc");
+  const [orderStatusFilter, setOrderStatusFilter] = useState<string | undefined>(undefined);
+  
   const navigate = useNavigate();
   const cargoTypeId = Form.useWatch("cargo_type_id", form);
   const distanceValue = Form.useWatch("distance_km", form);
@@ -192,7 +202,6 @@ const CustomerDashboard = () => {
           if (km !== null) {
             const rounded = Number(km.toFixed(1));
             setDistanceKm(rounded);
-            setPrice(Math.round(km * PRICE_PER_KM));
             form.setFieldsValue({ distance_km: rounded });
             setDistanceNotice(null);
           } else {
@@ -245,6 +254,85 @@ const CustomerDashboard = () => {
     () => (notifications ?? []).filter((n) => !n.is_read).length,
     [notifications],
   );
+
+  // Фильтрация и сортировка заявок
+  const filteredRequests = useMemo(() => {
+    let result = [...(requests ?? [])];
+    
+    // Фильтрация по статусу
+    if (requestStatusFilter) {
+      result = result.filter((r) => r.status_name === requestStatusFilter);
+    }
+    
+    // Сортировка
+    result.sort((a, b) => {
+      switch (requestSort) {
+        case "id_asc":
+          return a.id - b.id;
+        case "id_desc":
+          return b.id - a.id;
+        case "pickup_city":
+          return a.pickup_address.city.localeCompare(b.pickup_address.city);
+        case "delivery_city":
+          return a.delivery_address.city.localeCompare(b.delivery_address.city);
+        default:
+          return 0;
+      }
+    });
+    
+    return result;
+  }, [requests, requestStatusFilter, requestSort]);
+
+  // Фильтрация и сортировка заказов
+  const filteredOrders = useMemo(() => {
+    let result = [...(orders ?? [])];
+    
+    // Фильтрация по статусу
+    if (orderStatusFilter) {
+      result = result.filter((o) => o.status_name === orderStatusFilter);
+    }
+    
+    // Сортировка
+    result.sort((a, b) => {
+      switch (orderSort) {
+        case "id_asc":
+          return a.id - b.id;
+        case "id_desc":
+          return b.id - a.id;
+        case "pickup_city":
+          return a.pickup_address.city.localeCompare(b.pickup_address.city);
+        case "delivery_city":
+          return a.delivery_address.city.localeCompare(b.delivery_address.city);
+        default:
+          return 0;
+      }
+    });
+    
+    return result;
+  }, [orders, orderStatusFilter, orderSort]);
+
+  const sortOptions = [
+    { value: "id_desc", label: "№ (новые)" },
+    { value: "id_asc", label: "№ (старые)" },
+    { value: "pickup_city", label: "Город отправления" },
+    { value: "delivery_city", label: "Город назначения" },
+  ];
+
+  const requestStatusOptions = [
+    { value: undefined, label: "Все статусы" },
+    { value: "submitted", label: "Отправлена" },
+    { value: "approved", label: "Одобрена" },
+    { value: "rejected", label: "Отклонена" },
+    { value: "cancelled", label: "Отменена" },
+  ];
+
+  const orderStatusOptions = [
+    { value: undefined, label: "Все статусы" },
+    { value: "created", label: "Создан" },
+    { value: "assigned", label: "Назначен" },
+    { value: "in_transit", label: "В пути" },
+    { value: "completed", label: "Завершен" },
+  ];
 
   return (
     <>
@@ -353,8 +441,8 @@ const CustomerDashboard = () => {
                 )}
                 {displayDistance ? (
                   <Typography.Text style={{ color: "#c7d6ff" }}>
-                    Маршрут: ~{displayDistance} км · Оценка стоимости:{" "}
-                    {price ?? Math.round(Number(displayDistance) * PRICE_PER_KM)} ₽
+                    Маршрут: ~{displayDistance} км
+                    {price ? ` · Оценка стоимости: ${price} ₽` : " · Выберите тип груза для расчёта стоимости"}
                   </Typography.Text>
                 ) : null}
               </Space>
@@ -366,9 +454,30 @@ const CustomerDashboard = () => {
         </Col>
         <Col xs={24} md={10}>
           <Card title="Мои заявки" bordered={false} style={{ background: "rgba(255,255,255,0.04)" }}>
+            <Space style={{ marginBottom: 12, width: "100%" }} wrap>
+              <Select
+                value={requestStatusFilter}
+                onChange={setRequestStatusFilter}
+                options={requestStatusOptions}
+                placeholder="Статус"
+                style={{ minWidth: 140 }}
+                allowClear
+              />
+              <Select
+                value={requestSort}
+                onChange={setRequestSort}
+                options={sortOptions}
+                placeholder="Сортировка"
+                style={{ minWidth: 160 }}
+              />
+              <Typography.Text style={{ color: "#c7d6ff", fontSize: 12 }}>
+                Найдено: {filteredRequests.length}
+              </Typography.Text>
+            </Space>
             <List
               loading={isLoading}
-              dataSource={requests ?? []}
+              dataSource={filteredRequests}
+              locale={{ emptyText: <Empty description="Нет заявок" /> }}
               renderItem={(item) => (
                 <List.Item
                   onClick={() => navigate(`/requests/${item.id}`)}
@@ -392,10 +501,30 @@ const CustomerDashboard = () => {
             bordered={false}
             style={{ background: "rgba(255,255,255,0.04)", marginTop: 16 }}
           >
+            <Space style={{ marginBottom: 12, width: "100%" }} wrap>
+              <Select
+                value={orderStatusFilter}
+                onChange={setOrderStatusFilter}
+                options={orderStatusOptions}
+                placeholder="Статус"
+                style={{ minWidth: 140 }}
+                allowClear
+              />
+              <Select
+                value={orderSort}
+                onChange={setOrderSort}
+                options={sortOptions}
+                placeholder="Сортировка"
+                style={{ minWidth: 160 }}
+              />
+              <Typography.Text style={{ color: "#c7d6ff", fontSize: 12 }}>
+                Найдено: {filteredOrders.length}
+              </Typography.Text>
+            </Space>
             <List
               loading={ordersLoading}
               locale={{ emptyText: <Empty description="Заказы появятся после одобрения заявки" /> }}
-              dataSource={orders ?? []}
+              dataSource={filteredOrders}
               renderItem={(order) => (
                 <List.Item
                   actions={[

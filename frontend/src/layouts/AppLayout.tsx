@@ -77,7 +77,7 @@ const AppLayout = () => {
             Логистический портал
           </Typography.Title>
           {user && (
-            <Typography.Text style={{ color: "#fff" }}>
+            <Typography.Text style={{ color: "#c7d6ff" }}>
               {user.email} · {roleTitles[user.role] ?? user.role}
             </Typography.Text>
           )}

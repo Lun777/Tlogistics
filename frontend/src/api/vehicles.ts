@@ -42,3 +42,75 @@ export const getVehicleTypes = async (): Promise<VehicleType[]> => {
   const { data } = await apiClient.get<VehicleType[]>("/api/v1/vehicle-types");
   return data;
 };
+
+export interface VehicleTypeCreatePayload {
+  name: string;
+  base_tariff: number;
+}
+
+export interface VehicleTypeUpdatePayload {
+  name?: string;
+  base_tariff?: number;
+}
+
+export const createVehicleType = async (payload: VehicleTypeCreatePayload): Promise<VehicleType> => {
+  const { data } = await apiClient.post<VehicleType>("/api/v1/vehicle-types", payload);
+  return data;
+};
+
+export const updateVehicleType = async (id: number, payload: VehicleTypeUpdatePayload): Promise<VehicleType> => {
+  const { data } = await apiClient.put<VehicleType>(`/api/v1/vehicle-types/${id}`, payload);
+  return data;
+};
+
+export const deleteVehicleType = async (id: number): Promise<void> => {
+  await apiClient.delete(`/api/v1/vehicle-types/${id}`);
+};
+
+// Tariffs API
+export interface Tariff {
+  id: number;
+  vehicle_type_id: number;
+  cargo_type_id: number;
+  vehicle_type_name?: string;
+  cargo_type_name?: string;
+  price: number;
+  min_cost: number;
+  active_from: string;
+  active_until: string;
+}
+
+export interface TariffCreatePayload {
+  vehicle_type_id: number;
+  cargo_type_id: number;
+  price: number;
+  min_cost: number;
+  active_from: string;
+  active_until: string;
+}
+
+export interface TariffUpdatePayload {
+  price?: number;
+  min_cost?: number;
+  active_from?: string;
+  active_until?: string;
+}
+
+export const getTariffs = async (): Promise<Tariff[]> => {
+  const { data } = await apiClient.get<Tariff[]>("/api/v1/tariffs");
+  return data;
+};
+
+export const createTariff = async (payload: TariffCreatePayload): Promise<Tariff> => {
+  const { data } = await apiClient.post<Tariff>("/api/v1/tariffs", payload);
+  return data;
+};
+
+export const updateTariff = async (id: number, payload: TariffUpdatePayload): Promise<Tariff> => {
+  const { data } = await apiClient.put<Tariff>(`/api/v1/tariffs/${id}`, payload);
+  return data;
+};
+
+export const deleteTariff = async (id: number): Promise<void> => {
+  await apiClient.delete(`/api/v1/tariffs/${id}`);
+};
